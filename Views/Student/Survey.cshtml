@@ -1,0 +1,163 @@
+@model CRPV1.Models.SurveyViewModel
+@{
+    ViewData["Title"] = "Khảo sát nghiên cứu";
+    var ratingLabels = new[] { "Hoàn toàn không đồng ý", "Không đồng ý", "Bình thường", "Đồng ý", "Hoàn toàn đồng ý" };
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+        <i class="bi bi-clipboard2-check text-primary"></i> Khảo sát nghiên cứu
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Khảo sát trải nghiệm hệ thống xếp hàng</h1>
+    <p class="text-secondary mb-0">Vui lòng trả lời tất cả câu hỏi phù hợp với trải nghiệm của bạn.</p>
+</div>
+
+<form asp-action="Survey" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+        <h2 class="h5 fw-bold mb-4">Điều kiện tham gia</h2>
+        <fieldset class="mb-4">
+            <legend class="h6 fw-semibold">Câu 1. Bạn đã đọc các thông tin ở trên và đồng ý tham gia nghiên cứu này chứ?</legend>
+            <div class="form-check"><input class="form-check-input" asp-for="ConsentsToResearch" type="radio" value="true" id="consentYes" /><label class="form-check-label" for="consentYes">Có, tôi đồng ý tham gia.</label></div>
+            <div class="form-check"><input class="form-check-input" asp-for="ConsentsToResearch" type="radio" value="false" id="consentNo" /><label class="form-check-label" for="consentNo">Không, tôi không đồng ý. (Kết thúc bảng câu hỏi.)</label></div>
+            <span asp-validation-for="ConsentsToResearch" class="text-danger small"></span>
+        </fieldset>
+        <fieldset class="mb-4">
+            <legend class="h6 fw-semibold">Câu 2. Bạn hiện có đang là sinh viên đại học không?</legend>
+            <div class="form-check"><input class="form-check-input" asp-for="IsUniversityStudent" type="radio" value="true" id="studentYes" /><label class="form-check-label" for="studentYes">Có</label></div>
+            <div class="form-check"><input class="form-check-input" asp-for="IsUniversityStudent" type="radio" value="false" id="studentNo" /><label class="form-check-label" for="studentNo">Không (Không đủ điều kiện)</label></div>
+            <span asp-validation-for="IsUniversityStudent" class="text-danger small"></span>
+        </fieldset>
+        <fieldset>
+            <legend class="h6 fw-semibold">Câu 3a. Bạn đã đủ 18 tuổi tại thời điểm tham gia nghiên cứu chưa?</legend>
+            <div class="form-check"><input class="form-check-input" asp-for="IsAtLeast18" type="radio" value="true" id="adultYes" /><label class="form-check-label" for="adultYes">Có</label></div>
+            <div class="form-check"><input class="form-check-input" asp-for="IsAtLeast18" type="radio" value="false" id="adultNo" /><label class="form-check-label" for="adultNo">Không (Không đủ điều kiện; kết thúc bảng câu hỏi)</label></div>
+            <span asp-validation-for="IsAtLeast18" class="text-danger small"></span>
+        </fieldset>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+        <h2 class="h5 fw-bold mb-4">Thông tin nền</h2>
+        <fieldset class="mb-4">
+            <legend class="h6 fw-semibold">Câu 3b. Nhóm tuổi của bạn là gì?</legend>
+            @foreach (var option in new[] { "21–23", "24 trở lên", "Không muốn trả lời" })
+            {
+                <div class="form-check"><input class="form-check-input" asp-for="AgeGroup" type="radio" value="@option" id="age-@option.GetHashCode()" /><label class="form-check-label" for="age-@option.GetHashCode()">@option</label></div>
+            }
+            <span asp-validation-for="AgeGroup" class="text-danger small"></span>
+        </fieldset>
+        <fieldset class="mb-4">
+            <legend class="h6 fw-semibold">Câu 4. Bạn thường sử dụng trang web hoặc dịch vụ trực tuyến cho việc học hoặc các công việc hằng ngày với tần suất như thế nào?</legend>
+            @foreach (var option in new[] { "Nhiều lần mỗi ngày", "Khoảng một lần mỗi ngày", "Nhiều lần mỗi tuần", "Khoảng một lần mỗi tuần", "Ít hơn một lần mỗi tuần" })
+            {
+                <div class="form-check"><input class="form-check-input" asp-for="OnlineUsageFrequency" type="radio" value="@option" id="online-@option.GetHashCode()" /><label class="form-check-label" for="online-@option.GetHashCode()">@option</label></div>
+            }
+            <span asp-validation-for="OnlineUsageFrequency" class="text-danger small"></span>
+        </fieldset>
+        <fieldset>
+            <legend class="h6 fw-semibold">Câu 5. Trước nghiên cứu này, bạn đã sử dụng hệ thống xếp hàng kỹ thuật số, đặt lịch hẹn hoặc đặt vé với tần suất như thế nào?</legend>
+            @foreach (var option in new[] { "Chưa bao giờ", "Một hoặc hai lần", "Vài lần mỗi năm", "Khoảng một lần mỗi tháng", "Hằng tuần hoặc thường xuyên hơn" })
+            {
+                <div class="form-check"><input class="form-check-input" asp-for="QueueSystemUsageFrequency" type="radio" value="@option" id="queue-@option.GetHashCode()" /><label class="form-check-label" for="queue-@option.GetHashCode()">@option</label></div>
+            }
+            <span asp-validation-for="QueueSystemUsageFrequency" class="text-danger small"></span>
+        </fieldset>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+        <h2 class="h5 fw-bold mb-4">Kinh nghiệm trước nghiên cứu</h2>
+        <fieldset class="mb-4">
+            <legend class="h6 fw-semibold">Câu 6. Trước nghiên cứu này, bạn đã sử dụng những loại hệ thống xếp hàng hoặc đặt lịch hẹn nào? <span class="text-muted fw-normal">(Chọn tất cả mục phù hợp.)</span></legend>
+            @foreach (var option in new[] { "Xếp hàng bằng phiếu giấy tại trung tâm dịch vụ", "Hệ thống xếp hàng hoặc lấy số kỹ thuật số trên trang web", "Hệ thống xếp hàng hoặc đặt lịch hẹn trên ứng dụng di động", "Hệ thống đặt lịch hẹn trực tuyến", "Tôi chưa sử dụng loại nào trong số này" })
+            {
+                <div class="form-check"><input class="form-check-input" type="checkbox" name="PreviousSystemTypes" value="@option" checked="@(Model.PreviousSystemTypes.Contains(option) ? "checked" : null)" id="system-@option.GetHashCode()" /><label class="form-check-label" for="system-@option.GetHashCode()">@option</label></div>
+            }
+            <div class="input-group mt-2"><span class="input-group-text">Khác</span><input asp-for="PreviousSystemOther" class="form-control" placeholder="Mô tả thêm" /></div>
+            <span asp-validation-for="PreviousSystemTypes" class="text-danger small"></span>
+        </fieldset>
+        <fieldset class="mb-4">
+            <legend class="h6 fw-semibold">Câu 7. Trước nghiên cứu này, bạn đã gặp những khó khăn nào khi sử dụng hệ thống xếp hàng hoặc đặt lịch hẹn? <span class="text-muted fw-normal">(Chọn tất cả mục phù hợp.)</span></legend>
+            @foreach (var option in new[] { "Tìm số thứ tự của tôi", "Hiểu vị trí của tôi trong hàng đợi", "Hiểu thời gian chờ ước tính", "Nhận biết khi nào đến lượt của tôi", "Hiểu các thông báo của hệ thống", "Tìm chức năng tôi cần", "Đọc chữ hoặc nhận biết các nút", "Tôi chưa gặp khó khăn nào trong số này" })
+            {
+                <div class="form-check"><input class="form-check-input" type="checkbox" name="PreviousDifficulties" value="@option" checked="@(Model.PreviousDifficulties.Contains(option) ? "checked" : null)" id="difficulty-@option.GetHashCode()" /><label class="form-check-label" for="difficulty-@option.GetHashCode()">@option</label></div>
+            }
+            <div class="input-group mt-2"><span class="input-group-text">Khác</span><input asp-for="PreviousDifficultiesOther" class="form-control" placeholder="Mô tả thêm" /></div>
+            <span asp-validation-for="PreviousDifficulties" class="text-danger small"></span>
+        </fieldset>
+        <fieldset>
+            <legend class="h6 fw-semibold">Câu 8. Loại hỗ trợ nào sẽ giúp bạn sử dụng hệ thống hàng đợi kỹ thuật số? <span class="text-muted fw-normal">(Chọn tối đa ba mục.)</span></legend>
+            @foreach (var option in new[] { "Thông tin về số thứ tự và trạng thái rõ ràng hơn", "Thông tin về thời gian chờ ước tính đơn giản hơn", "Thông báo cung cấp nhiều thông tin hơn", "Chữ lớn hơn", "Độ tương phản màu cao hơn", "Điều hướng bằng bàn phím", "Thông báo bằng giọng nói hoặc chuyển văn bản thành giọng nói", "Hướng dẫn và thông báo lỗi rõ ràng hơn", "Tôi không cần hỗ trợ thêm" })
+            {
+                <div class="form-check"><input class="form-check-input support-option" type="checkbox" name="NeededSupports" value="@option" checked="@(Model.NeededSupports.Contains(option) ? "checked" : null)" id="support-@option.GetHashCode()" /><label class="form-check-label" for="support-@option.GetHashCode()">@option</label></div>
+            }
+            <div class="input-group mt-2"><span class="input-group-text">Khác</span><input asp-for="NeededSupportsOther" class="form-control" placeholder="Mô tả thêm" /></div>
+            <span asp-validation-for="NeededSupports" class="text-danger small"></span>
+        </fieldset>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+        <h2 class="h5 fw-bold mb-4">Đánh giá giao diện</h2>
+        @{ var ratingQuestions = new[] {
+            ("TaskCompletionRating", "Câu 9. Tôi có thể hoàn thành các nhiệm vụ được giao mà không gặp khó khăn."),
+            ("QueueInformationRating", "Câu 10. Thông tin hàng đợi tôi cần rất dễ tìm."),
+            ("WaitTimeRating", "Câu 11. Thời gian chờ ước tính rất dễ hiểu."),
+            ("SystemNotificationsRating", "Câu 12. Các thông báo của hệ thống rất dễ hiểu."),
+            ("ConfidenceRating", "Câu 13. Tôi cảm thấy tự tin khi xác định thời điểm mình nên đến quầy phục vụ."),
+            ("ReadabilityRating", "Câu 14. Tôi có thể đọc và nhận biết rõ các thông tin, nhãn và nút điều khiển cần thiết để hoàn thành nhiệm vụ trên giao diện này.")
+        }; }
+        @foreach (var question in ratingQuestions)
+        {
+            <fieldset class="mb-4">
+                <legend class="h6 fw-semibold">@question.Item2</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    @for (var rating = 1; rating <= 5; rating++)
+                    {
+                        <div class="form-check"><input class="form-check-input" type="radio" name="@question.Item1" value="@rating" id="@question.Item1-@rating" /><label class="form-check-label" for="@question.Item1-@rating">@rating – @ratingLabels[rating - 1]</label></div>
+                    }
+                </div>
+            </fieldset>
+        }
+        <p class="small text-muted">Câu 9–14: 1 = Hoàn toàn không đồng ý, 5 = Hoàn toàn đồng ý.</p>
+        @foreach (var question in new[] {
+            ("SatisfactionRating", "Câu 15. Nhìn chung, bạn hài lòng đến mức nào với phiên bản giao diện hàng đợi này?"),
+            ("TaskFitRating", "Câu 16. Phiên bản này phù hợp đến mức nào để hoàn thành năm nhiệm vụ hàng đợi của sinh viên?")
+        })
+        {
+            <fieldset class="mb-4">
+                <legend class="h6 fw-semibold">@question.Item2</legend>
+                <div class="d-flex flex-wrap gap-3">
+                    @for (var rating = 1; rating <= 5; rating++)
+                    {
+                        <div class="form-check"><input class="form-check-input" type="radio" name="@question.Item1" value="@rating" id="@question.Item1-@rating" /><label class="form-check-label" for="@question.Item1-@rating">@rating</label></div>
+                    }
+                </div>
+            </fieldset>
+        }
+        <div class="form-text mb-3">Câu 15: 1 = Rất không hài lòng, 5 = Rất hài lòng. Câu 16: 1 = Hoàn toàn không phù hợp, 5 = Rất phù hợp.</div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 mb-4">
+        <h2 class="h5 fw-bold mb-4">Ý kiến mở</h2>
+        <div class="mb-4"><label asp-for="DifficultiesDescription" class="form-label fw-semibold">Câu 17. Điều gì (nếu có) gây khó khăn hoặc nhầm lẫn khi bạn sử dụng phiên bản này? Vui lòng mô tả nhiệm vụ hoặc màn hình và nguyên nhân gây ra khó khăn.</label><textarea asp-for="DifficultiesDescription" class="form-control" rows="4"></textarea></div>
+        <div><label asp-for="ImprovementSuggestions" class="form-label fw-semibold">Câu 18. Thay đổi nào (nếu có) sẽ giúp phiên bản này dễ sử dụng hơn cho các nhiệm vụ hàng đợi của sinh viên? Vui lòng giải thích đề xuất của bạn.</label><textarea asp-for="ImprovementSuggestions" class="form-control" rows="4"></textarea></div>
+    </div>
+
+    <button type="submit" class="btn btn-primary px-4 py-2 shadow-sm"><i class="bi bi-send me-1"></i> Gửi khảo sát</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('.support-option').forEach(function (checkbox) {
+            checkbox.addEventListener('change', function () {
+                var selected = document.querySelectorAll('.support-option:checked');
+                if (selected.length >= 3) {
+                    document.querySelectorAll('.support-option:not(:checked)').forEach(function (item) { item.disabled = true; });
+                } else {
+                    document.querySelectorAll('.support-option').forEach(function (item) { item.disabled = false; });
+                }
+            });
+        });
+    </script>
+}

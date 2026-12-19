@@ -1,0 +1,153 @@
+@model CRPV1.Models.QueueSnapshot
+@{
+    ViewData["Title"] = "My queue";
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+        <i class="bi bi-ticket-perforated-fill text-primary"></i> Phiếu thứ tự của bạn
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Hàng đợi của tôi</h1>
+    <p class="text-secondary mb-0">Theo dõi tiến trình xếp hàng và nhận hướng dẫn khi tới lượt phục vụ.</p>
+</div>
+
+@if (Model is null)
+{
+    <div class="card border-0 shadow-sm p-4 p-md-5 text-center rounded-4 bg-white" style="max-width: 600px;">
+        <div class="mx-auto mb-3 text-muted" style="font-size: 3rem;">
+            <i class="bi bi-ticket-detailed"></i>
+        </div>
+        <h2 class="h4 fw-bold text-dark mb-2">Bạn không có phiếu xếp hàng đang hoạt động</h2>
+        <p class="text-secondary mb-4">Bạn chưa lấy số thứ tự hoặc số thứ tự trước đó đã hoàn tất.</p>
+        <div>
+            <a class="btn btn-primary btn-lg shadow-sm" asp-action="Services">
+                <i class="bi bi-grid-fill"></i> Xem dịch vụ sinh viên
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Digital Ticket Spotlight -->
+    <div class="ticket-spotlight-card mb-4" style="max-width: 52rem;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold">
+                    <i class="bi bi-mortarboard-fill me-1"></i> @Model.Ticket.Service.Name
+                </span>
+            </div>
+            <div>
+                @if (Model.Ticket.Status == CRPV1.Models.QueueStatus.Waiting)
+                {
+                    <span class="status-pill status-pill-waiting"><span class="pulse-dot"></span> Đang chờ phục vụ</span>
+                }
+                else if (Model.Ticket.Status == CRPV1.Models.QueueStatus.Called)
+                {
+                    <span class="status-pill status-pill-called"><span class="pulse-dot"></span> Đang gọi tại quầy</span>
+                }
+                else
+                {
+                    <span class="status-pill status-pill-completed">@(Model.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : Model.Ticket.Status.ToString())</span>
+                }
+            </div>
+        </div>
+
+        <div class="text-center py-2 mb-4">
+            <span class="text-muted small fw-bold text-uppercase tracking-wider">Số thứ tự của bạn</span>
+            <div class="v2-queue-number my-2">@Model.Ticket.QueueNumber</div>
+            <div class="text-secondary small">
+                <i class="bi bi-info-circle me-1"></i> Đến quầy dịch vụ khi trạng thái hàng đợi của bạn là Called.
+            </div>
+        </div>
+
+        <!-- 4-Box Key Metrics -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Đang phục vụ</span>
+                    <strong class="text-primary">@Model.CurrentNumber</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Số người phía trước</span>
+                    <strong class="text-secondary">@Model.PeopleBefore</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Thời gian chờ dự kiến</span>
+                    <strong class="text-success">@Model.EstimatedWaitMinutes min</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Trạng thái</span>
+                    <strong class="fs-5 text-dark">@(Model.Ticket.Status == CRPV1.Models.QueueStatus.Waiting ? "Đang chờ" : Model.Ticket.Status == CRPV1.Models.QueueStatus.Called ? "Đã gọi" : Model.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : Model.Ticket.Status.ToString())</strong>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.SimulatedDelayMinutes > 0)
+        {
+            <div class="alert alert-warning py-2 px-3 small mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> Kịch bản kiểm thử: thời gian dự kiến bao gồm độ trễ hàng đợi đã cấu hình là @Model.SimulatedDelayMinutes phút.
+            </div>
+        }
+
+        <!-- Accessible DL Section -->
+        <div class="mt-4 pt-3 border-top">
+            <h3 class="h6 fw-bold text-dark mb-3">Chi tiết phiếu số</h3>
+            <dl class="row queue-details mb-0">
+                <dt class="col-sm-4">Số hiện tại</dt>
+                <dd class="col-sm-8 text-primary fw-bold">@Model.CurrentNumber</dd>
+                <dt class="col-sm-4">Số thứ tự của bạn</dt>
+                <dd class="col-sm-8 fw-bold">@Model.Ticket.QueueNumber</dd>
+                <dt class="col-sm-4">Thời gian chờ dự kiến</dt>
+                <dd class="col-sm-8">@Model.EstimatedWaitMinutes phút</dd>
+                <dt class="col-sm-4">Trạng thái hàng đợi</dt>
+                <dd class="col-sm-8">@(Model.Ticket.Status == CRPV1.Models.QueueStatus.Waiting ? "Đang chờ" : Model.Ticket.Status == CRPV1.Models.QueueStatus.Called ? "Đã gọi" : Model.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : Model.Ticket.Status.ToString())</dd>
+                <dt class="col-sm-4">Dịch vụ đã chọn</dt>
+                <dd class="col-sm-8">@Model.Ticket.Service.Name</dd>
+                <dt class="col-sm-4">Số người phía trước</dt>
+                <dd class="col-sm-8">@Model.PeopleBefore</dd>
+                <dt class="col-sm-4">Counter information</dt>
+                <dd class="col-sm-8">Đến quầy dịch vụ khi trạng thái hàng đợi của bạn là Called.</dd>
+            </dl>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+            <div class="small text-muted">
+                <i class="bi bi-arrow-clockwise me-1"></i> Thông tin hàng đợi được làm mới khi trang này được tải.
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm queue-sound-button"
+                        data-notification-sound aria-describedby="notification-sound-status">
+                    <i class="bi bi-bell-fill me-1"></i> Thử tiếng thông báo
+                </button>
+                <span id="notification-sound-status" class="visually-hidden" aria-live="polite"></span>
+                <form asp-action="CancelQueue" method="post" onsubmit="return confirm('Hủy phiếu xếp hàng đang hoạt động của bạn?');">
+                    <input type="hidden" name="id" value="@Model.Ticket.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-x-circle"></i> Hủy hàng đợi
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="queueNotificationOverlay" class="queue-notification-overlay" role="dialog"
+             aria-modal="true" aria-labelledby="queue-notification-title" hidden>
+            <div class="queue-notification-card" role="document">
+                <div class="queue-notification-icon" aria-hidden="true">🔔</div>
+                <h2 id="queue-notification-title" class="queue-notification-title">📢 Tới lượt bạn rồi!</h2>
+                <p class="queue-notification-message">
+                    Số thứ tự <strong id="queueNotificationNumber">@Model.Ticket.QueueNumber</strong>
+                    — Vui lòng đến quầy dịch vụ ngay!
+                </p>
+                <button type="button" class="btn queue-notification-close" data-close-queue-notification>
+                    ✓ Đã biết
+                </button>
+            </div>
+        </div>
+    </div>
+}

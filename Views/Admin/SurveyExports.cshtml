@@ -1,0 +1,80 @@
+@model IReadOnlyList<CRPV1.Models.SurveyExportFileViewModel>
+@{
+    ViewData["Title"] = "Quản lý file Excel survey";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+            <i class="bi bi-folder2-open text-primary"></i> Quản lý dữ liệu khảo sát
+        </div>
+        <h1 class="h2 fw-bold text-dark mb-1">File Excel survey</h1>
+        <p class="text-secondary mb-0">Xem, tải xuống hoặc xóa các file Excel được xuất từ hệ thống.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-warning" asp-action="ExportSurveys">
+            <i class="bi bi-file-earmark-excel me-1"></i> Xuất file mới
+        </a>
+        <a class="btn btn-outline-secondary" asp-action="Index">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+</div>
+
+@if (TempData["Notice"] is string notice)
+{
+    <div class="alert alert-success rounded-3" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@notice
+    </div>
+}
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-0">
+        @if (Model.Count == 0)
+        {
+            <div class="p-5 text-center text-secondary">
+                <i class="bi bi-file-earmark-spreadsheet fs-1 d-block mb-3"></i>
+                <p class="mb-0">Chưa có file Excel survey nào được xuất.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tên file</th>
+                            <th>Thời gian tạo (UTC)</th>
+                            <th>Dung lượng</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var file in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <i class="bi bi-file-earmark-excel text-success me-2"></i>
+                                    <span class="fw-semibold">@file.FileName</span>
+                                </td>
+                                <td>@file.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td>@(file.SizeBytes / 1024.0 < 1 ? $"{file.SizeBytes} B" : $"{file.SizeBytes / 1024.0:N1} KB")</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary me-1" asp-action="DownloadSurveyExport" asp-route-fileName="@file.FileName">
+                                        <i class="bi bi-download me-1"></i> Tải xuống
+                                    </a>
+                                    <form class="d-inline" asp-action="DeleteSurveyExport" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa file này không?');">
+                                        <input type="hidden" name="fileName" value="@file.FileName" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i> Xóa
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

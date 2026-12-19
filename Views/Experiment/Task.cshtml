@@ -1,0 +1,149 @@
+@model CRPV1.Models.ExperimentTaskAttempt
+@{
+    ViewData["Title"] = "Tác vụ nghiên cứu";
+    ViewData["InterfaceVersion"] = Model.InterfaceVersion;
+    var definition = (CRPV1.Models.ExperimentTaskDefinition)ViewBag.Definition;
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+        <i class="bi bi-stopwatch text-primary"></i> Đang thực hiện nhiệm vụ
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">@definition.Title</h1>
+    <p class="text-secondary mb-0">@definition.Instructions</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white" style="max-width: 56rem;">
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+            <div class="p-3 bg-light rounded-3 border">
+                <span class="text-muted small d-block">Thời điểm bắt đầu (Started)</span>
+                <strong class="text-dark">@Model.StartedAtUtc.ToLocalTime().ToString("g")</strong>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="p-3 bg-light rounded-3 border">
+                <span class="text-muted small d-block">Lỗi ghi nhận (Lỗi định trước)</span>
+                <strong class="text-danger fs-5">@Model.PredefinedErrorCount</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4 pt-2 border-top">
+        @if (Model.TaskKey == "queue-number")
+        {
+            if (Model.InterfaceVersion == "V2")
+            {
+                <a class="btn btn-primary" asp-controller="V2" asp-action="Services"><i class="bi bi-box-arrow-up-right"></i> Mở dịch vụ sinh viên</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" asp-controller="Student" asp-action="Services"><i class="bi bi-box-arrow-up-right"></i> Mở dịch vụ sinh viên</a>
+            }
+        }
+        else if (Model.TaskKey is "queue-position" or "waiting-time" or "counter")
+        {
+            if (Model.InterfaceVersion == "V2")
+            {
+                <a class="btn btn-primary" asp-controller="V2" asp-action="MyQueue"><i class="bi bi-box-arrow-up-right"></i> Mở hàng đợi của tôi</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" asp-controller="Student" asp-action="MyQueue"><i class="bi bi-box-arrow-up-right"></i> Mở hàng đợi của tôi</a>
+            }
+        }
+        else if (Model.TaskKey == "accessibility")
+        {
+            if (Model.InterfaceVersion == "V2")
+            {
+                <a class="btn btn-primary" asp-controller="V2" asp-action="Accessibility"><i class="bi bi-box-arrow-up-right"></i> Mở cài đặt khả năng truy cập</a>
+            }
+            else
+            {
+                <a class="btn btn-primary" asp-controller="Student" asp-action="Accessibility"><i class="bi bi-box-arrow-up-right"></i> Mở cài đặt khả năng truy cập</a>
+            }
+        }
+    </div>
+
+    @if (Model.CompletedAtUtc is null)
+    {
+        <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="small fw-bold text-muted text-uppercase mb-2">Bảng ghi nhận lỗi quan sát được</div>
+            <div class="d-flex flex-wrap gap-2">
+                <form asp-action="RecordError" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-outline-secondary btn-sm shadow-sm">Ghi nhận lỗi tác vụ quan sát được</button>
+                </form>
+                <form asp-action="RecordSpecificError" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="errorType" value="wrong_selection" />
+                    <button type="submit" class="btn btn-outline-warning btn-sm shadow-sm">Ghi nhận lựa chọn sai</button>
+                </form>
+                <form asp-action="RecordSpecificError" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="errorType" value="validation_error" />
+                    <button type="submit" class="btn btn-outline-warning btn-sm shadow-sm">Ghi nhận lỗi xác thực</button>
+                </form>
+                <form asp-action="RecordSpecificError" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="errorType" value="navigation_error" />
+                    <button type="submit" class="btn btn-outline-warning btn-sm shadow-sm">Ghi nhận lỗi điều hướng</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="small fw-bold text-muted text-uppercase mb-2">Có sử dụng hỗ trợ trong tác vụ này?</div>
+            <div class="d-flex gap-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="assistanceUsedChoice" value="false" form="complete-task-form" id="assistance-no" required />
+                    <label class="form-check-label" for="assistance-no">Không</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="assistanceUsedChoice" value="true" form="complete-task-form" id="assistance-yes" />
+                    <label class="form-check-label" for="assistance-yes">Có</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+            <form asp-action="Abandon" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Từ bỏ tác vụ</button>
+            </form>
+            <form id="fail-task-form" asp-action="Fail" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="assistanceUsed" value="false" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">Đánh dấu tác vụ thất bại</button>
+            </form>
+            <form id="complete-task-form" asp-action="Complete" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="assistanceUsed" id="assistance-used-value" value="false" />
+                <button type="submit" class="btn btn-success btn-lg shadow-sm px-4">
+                    <i class="bi bi-check-lg"></i> Hoàn thành tác vụ
+                </button>
+            </form>
+        </div>
+        <script>
+            document.querySelectorAll('input[name="assistanceUsedChoice"]').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    document.getElementById('assistance-used-value').value = this.value;
+                    document.querySelector('#fail-task-form input[name="assistanceUsed"]').value = this.value;
+                });
+            });
+        </script>
+    }
+    else
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2 mb-0" role="status">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <div>Tác vụ này đã hoàn thành hoặc kết thúc lúc @Model.CompletedAtUtc.Value.ToLocalTime().ToString("g").</div>
+        </div>
+    }
+</div>
+
+<div>
+    <a asp-action="Tasks" asp-route-version="@Model.InterfaceVersion" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Quay lại tác vụ nghiên cứu
+    </a>
+</div>

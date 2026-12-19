@@ -1,0 +1,174 @@
+@model CRPV1.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Bảng điều khiển sinh viên";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+            <span class="pulse-dot text-primary"></span> Giao diện V1 chuẩn
+        </div>
+        <h1 class="h2 fw-bold text-dark mb-1">Welcome, @Model.StudentName</h1>
+        <p class="text-secondary mb-0">Quản lý và theo dõi thông tin hàng đợi dịch vụ sinh viên của bạn.</p>
+    </div>
+    <a asp-controller="V2" asp-action="Dashboard" class="btn version-switch-btn shadow-sm">
+        <i class="bi bi-stars"></i> Chuyển sang giao diện V2
+    </a>
+</div>
+
+@if (Model.ActiveQueue is not null)
+{
+    var q = Model.ActiveQueue;
+    <section class="ticket-spotlight-card mb-4" aria-labelledby="active-queue-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold">
+                    <i class="bi bi-ticket-perforated-fill me-1"></i> @q.Ticket.Service.Name
+                </span>
+            </div>
+            <div>
+                @if (q.Ticket.Status == CRPV1.Models.QueueStatus.Waiting)
+                {
+                    <span class="status-pill status-pill-waiting"><span class="pulse-dot"></span> Đang chờ phục vụ</span>
+                }
+                else if (q.Ticket.Status == CRPV1.Models.QueueStatus.Called)
+                {
+                    <span class="status-pill status-pill-called"><span class="pulse-dot"></span> Đang gọi tại quầy</span>
+                }
+                else
+                {
+                    <span class="status-pill status-pill-completed">@(q.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : q.Ticket.Status.ToString())</span>
+                }
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-center">
+            <div class="col-12 col-md-5">
+                <span class="text-muted small fw-semibold text-uppercase tracking-wider">Số thứ tự của bạn</span>
+                <div class="v2-queue-number mb-1">@q.Ticket.QueueNumber</div>
+            <div class="text-secondary small">
+                    <i class="bi bi-geo-alt-fill text-primary"></i> Vui lòng đến quầy khi trạng thái chuyển sang <strong>Đã gọi</strong>.
+                </div>
+            </div>
+            <div class="col-12 col-md-7">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-white border rounded-3 shadow-sm">
+                            <span class="text-muted small d-block">Thời gian chờ ước tính</span>
+                            <strong class="fs-4 text-primary">@q.EstimatedWaitMinutes phút</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-white border rounded-3 shadow-sm">
+                            <span class="text-muted small d-block">Trạng thái phiếu</span>
+                <strong class="fs-4 text-dark">@(q.Ticket.Status == CRPV1.Models.QueueStatus.Waiting ? "Đang chờ" : q.Ticket.Status == CRPV1.Models.QueueStatus.Called ? "Đã gọi" : q.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : q.Ticket.Status.ToString())</strong>
+                        </div>
+                    </div>
+                </div>
+                @if (q.SimulatedDelayMinutes > 0)
+                {
+                    <div class="alert alert-warning py-2 px-3 small mt-3 mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> Kịch bản thử nghiệm: ước tính đã cộng thêm độ trễ cấu hình @q.SimulatedDelayMinutes phút.
+                    </div>
+                }
+                <div class="mt-3">
+                    <a asp-controller="Student" asp-action="MyQueue" class="btn btn-primary">
+                        <i class="bi bi-arrow-right-circle"></i> Xem chi tiết hàng đợi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="card border-0 shadow-sm p-4 p-md-5 text-center mb-4 rounded-4 bg-white" aria-labelledby="active-queue-heading">
+        <div class="mx-auto mb-3 text-muted" style="font-size: 3rem;">
+            <i class="bi bi-ticket-detailed"></i>
+        </div>
+        <h2 id="active-queue-heading" class="h4 fw-bold text-dark mb-2">Bạn chưa có số thứ tự nào</h2>
+        <p class="text-secondary mb-4 mx-auto" style="max-width: 480px;">
+            Hãy chọn một dịch vụ sinh viên cần hỗ trợ để nhận số thứ tự và theo dõi trực tuyến ngay tại đây.
+        </p>
+        <div>
+            <a asp-controller="Student" asp-action="Services" class="btn btn-primary btn-lg shadow-sm">
+                <i class="bi bi-plus-circle"></i> Lấy số dịch vụ ngay
+            </a>
+        </div>
+    </section>
+}
+
+<div class="row g-3 g-md-4">
+    <div class="col-sm-6 col-lg-4">
+        <a class="dashboard-link" asp-controller="Student" asp-action="Services">
+            <div>
+                <div class="dashboard-link-icon"><i class="bi bi-grid-fill"></i></div>
+                <div class="dashboard-link-title">Dịch vụ sinh viên</div>
+                <div class="dashboard-link-desc">Danh mục các dịch vụ sinh viên và đăng ký lấy số thứ tự mới.</div>
+            </div>
+            <div class="text-primary small fw-semibold d-flex align-items-center gap-1">
+                Xem dịch vụ <i class="bi bi-chevron-right"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <a class="dashboard-link" asp-controller="Student" asp-action="MyQueue">
+            <div>
+                <div class="dashboard-link-icon" style="background:#ecfdf5;color:#059669;"><i class="bi bi-ticket-perforated-fill"></i></div>
+                <div class="dashboard-link-title">Hàng đợi của tôi</div>
+                <div class="dashboard-link-desc">Xem chi tiết trạng thái lượt gọi, số người phía trước và hủy vé nếu cần.</div>
+            </div>
+            <div class="text-success small fw-semibold d-flex align-items-center gap-1">
+                Xem hàng đợi <i class="bi bi-chevron-right"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <a class="dashboard-link" asp-controller="Student" asp-action="Notifications">
+            <div>
+                <div class="dashboard-link-icon" style="background:#faf5ff;color:#9333ea;"><i class="bi bi-bell-fill"></i></div>
+                <div class="dashboard-link-title">Thông báo</div>
+                <div class="dashboard-link-desc">Hộp thư thông báo cập nhật về sự thay đổi của hàng đợi và số thứ tự.</div>
+            </div>
+            <div class="text-purple small fw-semibold d-flex align-items-center gap-1" style="color:#7c3aed;">
+                Hộp thông báo <i class="bi bi-chevron-right"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <a class="dashboard-link" asp-controller="Student" asp-action="History">
+            <div>
+                <div class="dashboard-link-icon" style="background:#fff7ed;color:#ea580c;"><i class="bi bi-clock-history"></i></div>
+                <div class="dashboard-link-title">Lịch sử hàng đợi</div>
+                <div class="dashboard-link-desc">Tra cứu nhật ký các lượt lấy số và kết quả phục vụ trước đây của bạn.</div>
+            </div>
+            <div class="text-warning small fw-semibold d-flex align-items-center gap-1" style="color:#c2410c;">
+                Xem lịch sử <i class="bi bi-chevron-right"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <a class="dashboard-link" asp-controller="Student" asp-action="Accessibility">
+            <div>
+                <div class="dashboard-link-icon" style="background:#f0f9ff;color:#0284c7;"><i class="bi bi-universal-access"></i></div>
+                <div class="dashboard-link-title">Cài đặt khả năng truy cập</div>
+                <div class="dashboard-link-desc">Tùy chỉnh cỡ chữ, chế độ tương phản cao và giảm chuyển động màn hình.</div>
+            </div>
+            <div class="text-info small fw-semibold d-flex align-items-center gap-1">
+                Tùy chỉnh <i class="bi bi-chevron-right"></i>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-lg-4">
+        <a class="dashboard-link" asp-controller="Experiment" asp-action="Tasks" asp-route-version="V1">
+            <div>
+                <div class="dashboard-link-icon" style="background:#eef2ff;color:#4f46e5;"><i class="bi bi-clipboard2-check"></i></div>
+                <div class="dashboard-link-title">Tác vụ nghiên cứu</div>
+                <div class="dashboard-link-desc">Thực hiện các kịch bản thử nghiệm trên giao diện V1 hoặc V2.</div>
+            </div>
+            <div class="small fw-semibold d-flex align-items-center gap-1" style="color:#4f46e5;">
+                Mở tác vụ nghiên cứu <i class="bi bi-chevron-right"></i>
+            </div>
+        </a>
+    </div>
+</div>

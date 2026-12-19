@@ -1,0 +1,127 @@
+@model CRPV1.Models.V2NotificationsViewModel
+@{
+    ViewData["Title"] = "Thông báo V2";
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill shadow-sm"
+         style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); color: #3730a3; font-weight: 700; font-size: 0.85rem;">
+        <i class="bi bi-universal-access"></i> V2 — Giao diện hỗ trợ khả năng truy cập và thích ứng
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Thông báo</h1>
+    <p class="text-secondary mb-0">Thông báo tự động thích ứng với vị trí xếp hàng và nhật ký thông báo của bạn.</p>
+</div>
+
+@if (Model.CurrentQueue?.AdaptiveMessage is string adaptiveMessage)
+{
+    <section class="alert v2-alert v2-announcement p-4 mb-4 shadow-sm rounded-4" role="status" aria-live="polite"
+             data-voice-enabled="@Model.CurrentQueue.VoiceAnnouncements.ToString().ToLowerInvariant()"
+             data-message="@adaptiveMessage">
+        <div class="d-flex align-items-start gap-3">
+            <div class="p-2 rounded-circle bg-white text-primary shadow-sm" style="font-size: 1.25rem;">
+                <i class="bi bi-broadcast"></i>
+            </div>
+            <div>
+        <h2 class="h5 fw-bold text-dark mb-1">Cập nhật hàng đợi hiện tại</h2>
+                <p class="mb-2 fs-6 fw-semibold text-primary">@adaptiveMessage</p>
+                <div class="small text-secondary">
+                    <span class="badge bg-primary text-white me-1">Số @Model.CurrentQueue.Snapshot.Ticket.QueueNumber</span>
+                    Phía trước: <strong>@Model.CurrentQueue.Snapshot.PeopleBefore người</strong> — Thời gian chờ:
+                    <strong>khoảng @Model.CurrentQueue.DisplayWaitMinutes phút</strong>.
+                </div>
+            </div>
+        </div>
+    </section>
+}
+else if (Model.CurrentQueue is null)
+{
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4 rounded-3" role="status">
+        <i class="bi bi-info-circle-fill fs-5"></i>
+        <div>Bạn không có hàng đợi đang hoạt động. Các cập nhật thích ứng sẽ xuất hiện ở đây khi có phiếu hoạt động.</div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info d-flex align-items-center gap-2 mb-4 rounded-3" role="status">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <div>Vị trí trong hàng đợi hiện chưa kích hoạt cảnh báo thích ứng. Trạng thái hàng đợi của bạn là
+            <strong>@(Model.CurrentQueue.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Waiting ? "Đang chờ" : Model.CurrentQueue.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Called ? "Đã gọi" : Model.CurrentQueue.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : Model.CurrentQueue.Snapshot.Ticket.Status.ToString())</strong>.
+        </div>
+    </div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-3">
+    <div>
+        <h2 class="h4 fw-bold text-dark mb-0">Lịch sử thông báo</h2>
+        <span class="form-text text-muted">Cập nhật hàng đợi được tạo theo ngữ cảnh và không chèn lặp lại vào lịch
+            sử.</span>
+        </div>
+        @if (Model.History.Any(item => item.ReadAtUtc is null))
+        {
+            <form asp-action="MarkAllRead" method="post">
+                <button type="submit" class="btn btn-outline-primary btn-sm shadow-sm">
+                    <i class="bi bi-check2-all"></i> Đánh dấu tất cả đã đọc
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (Model.History.Count == 0)
+    {
+        <div class="card border-0 shadow-sm p-4 text-center rounded-4 bg-white" style="max-width: 500px;">
+            <div class="text-muted mb-2 fs-2"><i class="bi bi-inbox"></i></div>
+            <p class="text-secondary mb-0">Không có thông báo hàng đợi đã lưu.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="max-width: 54rem;">
+            <ul class="list-group list-group-flush">
+                @foreach (var notification in Model.History)
+                {
+                    var isUnread = notification.ReadAtUtc is null;
+                    <li class="list-group-item p-3 p-md-4 @(isUnread ? "notification-unread" : "")">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="p-2 rounded-circle @(isUnread ? "bg-primary-subtle text-primary" : "bg-light text-muted")"
+                                     style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                    <i class="bi @(isUnread ? "bi-bell-fill" : "bi-check2")"></i>
+                                </div>
+                                <div>
+                                    @if (notification.Message == "Hàng đợi đã được cập nhật.")
+                                    {
+                                        <p class="mb-1 fw-semibold text-dark">Đã yêu cầu phiếu xếp hàng. Mở Hàng đợi của tôi để xem số thứ tự, vị trí, thời gian chờ dự kiến và trạng thái.</p>
+                                        }
+                                else if (notification.Message == "Trạng thái hàng đợi của bạn đã được cập nhật.")
+                                        {
+                                            <p class="mb-1 fw-semibold text-dark">Đã ghi nhận cập nhật trạng thái hàng đợi. Mở Hàng đợi của tôi để xem trạng thái hiện tại và hướng dẫn đến quầy, hoặc mở Lịch sử hàng đợi nếu không có phiếu hoạt động.</p>
+                                            }
+                                else
+                                            {
+                                                <p class="mb-1 fw-semibold text-dark">@notification.Message</p>
+                                            }
+                                            <div class="small text-muted d-flex align-items-center gap-2">
+                                                <span><i
+                                                    class="bi bi-clock me-1"></i>@notification.CreatedAtUtc.ToLocalTime().ToString("g")</span>
+                                                    <span>•</span>
+                                                    <span class="@(isUnread ? "text-primary fw-bold" : "text-muted")">
+                                                        @(isUnread ? "Chưa đọc" : "Đã đọc")
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        @if (isUnread)
+                                        {
+                                            <form asp-action="MarkRead" method="post" class="flex-shrink-0">
+                                                <input type="hidden" name="id" value="@notification.Id" />
+                                                <button type="submit" class="btn btn-outline-primary btn-sm shadow-sm">
+                                                    <i class="bi bi-check2"></i> Đánh dấu đã đọc
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }

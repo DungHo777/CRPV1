@@ -1,0 +1,235 @@
+@model CRPV1.Models.ResearchLogsViewModel
+@{
+    ViewData["Title"] = "Nhật ký và phân tích nghiên cứu";
+    var isResearcher = ViewBag.IsResearcher is true;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+            <i class="bi bi-bar-chart-line-fill text-primary"></i> Phân tích nghiên cứu
+        </div>
+        <h1 class="h2 fw-bold text-dark mb-1">Nhật ký và phân tích nghiên cứu tập trung</h1>
+        <p class="text-secondary mb-0">Tương tác của người tham gia trên toàn hệ thống, phân loại lỗi, chỉ số hoàn thành tác vụ và khả năng sử dụng cảm nhận.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        @if (isResearcher)
+        {
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold">
+                <i class="bi bi-shield-check me-1"></i> Quyền nhà nghiên cứu: Đã xác thực
+            </span>
+        }
+        else
+        {
+            <form asp-action="GrantResearcherAccess" method="post" class="d-inline">
+                <button type="submit" class="btn btn-warning btn-sm shadow-sm">
+                    <i class="bi bi-key-fill"></i> Cấp vai trò Nhà nghiên cứu cho tài khoản của tôi
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!isResearcher)
+{
+    <div class="alert alert-warning d-flex align-items-center gap-2 rounded-3 shadow-sm mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div>
+            <strong>Lưu ý:</strong> Bạn đang xem nhật ký nghiên cứu bằng thông tin đăng nhập sinh viên thông thường. Trong môi trường production, trang này chỉ dành cho nhà nghiên cứu được ủy quyền và quản trị viên hệ thống. Nhấn <em>Cấp vai trò Nhà nghiên cứu cho tài khoản của tôi</em> ở trên để kiểm thử quyền truy cập theo vai trò đầy đủ.
+        </div>
+    </div>
+}
+
+<!-- Summary KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border-0 bg-white text-center p-3 h-100 rounded-3 border-top border-4 border-primary">
+            <div class="text-muted small fw-semibold">Tổng số sự kiện</div>
+            <div class="h3 mb-0 text-primary fw-bold">@Model.TotalEvents</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border-0 bg-white text-center p-3 h-100 rounded-3 border-top border-4 border-secondary">
+            <div class="text-muted small fw-semibold">Lần thực hiện tác vụ</div>
+            <div class="h3 mb-0 text-secondary fw-bold">@Model.TotalAttempts</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border-0 bg-white text-center p-3 h-100 rounded-3 border-top border-4 border-success">
+            <div class="text-muted small fw-semibold">Tỷ lệ hoàn thành</div>
+            <div class="h3 mb-0 text-success fw-bold">@Model.CompletionRate.ToString("F1")%</div>
+            <div class="small text-muted">@Model.CompletedAttempts hoàn thành, @Model.FailedAttempts thất bại</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border-0 bg-white text-center p-3 h-100 rounded-3 border-top border-4 border-info">
+            <div class="text-muted small fw-semibold">Thời gian tác vụ TB</div>
+            <div class="h3 mb-0 text-info fw-bold">@Model.AverageDurationSeconds.ToString("F1")s</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border-0 bg-white text-center p-3 h-100 rounded-3 border-top border-4 border-danger">
+            <div class="text-muted small fw-semibold">Tổng số lỗi</div>
+            <div class="h3 mb-0 text-danger fw-bold">@Model.TotalErrors</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card shadow-sm border-0 bg-white text-center p-3 h-100 rounded-3 border-top border-4 border-warning">
+            <div class="text-muted small fw-semibold">Khả năng sử dụng cảm nhận</div>
+            <div class="h3 mb-0 text-warning fw-bold">@Model.AverageUsabilityRating.ToString("F2") / 5</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Logs" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="participantId" class="form-label small fw-bold">ID người tham gia</label>
+                <select id="participantId" name="participantId" class="form-select form-select-sm">
+                    <option value="">-- Tất cả người tham gia --</option>
+                    @foreach (var p in Model.Participants)
+                    {
+                        <option value="@p" selected="@(Model.SelectedParticipantId == p)">@p</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="version" class="form-label small fw-bold">Phiên bản giao diện</label>
+                <select id="version" name="version" class="form-select form-select-sm">
+                    <option value="">-- Tất cả phiên bản --</option>
+                    <option value="V1" selected="@(Model.SelectedVersion == "V1")">V1 (Truyền thống)</option>
+                    <option value="V2" selected="@(Model.SelectedVersion == "V2")">V2 (Truy cập/Thích ứng)</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="taskKey" class="form-label small fw-bold">Tác vụ / Kịch bản</label>
+                <select id="taskKey" name="taskKey" class="form-select form-select-sm">
+                    <option value="">-- Tất cả tác vụ --</option>
+                    @foreach (var task in Model.TaskDefinitions)
+                    {
+                        <option value="@task.Key" selected="@(Model.SelectedTaskKey == task.Key)">@task.Title (@task.Key)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="eventType" class="form-label small fw-bold">Loại sự kiện</label>
+                <select id="eventType" name="eventType" class="form-select form-select-sm">
+                    <option value="">-- Tất cả loại sự kiện --</option>
+                    @foreach (var et in Model.EventTypes)
+                    {
+                        <option value="@et" selected="@(Model.SelectedEventType == et)">@et</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-fill">Áp dụng bộ lọc</button>
+                <a asp-action="Logs" class="btn btn-outline-secondary btn-sm">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Điều khiển xuất dữ liệu -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0">Sự kiện đã lọc (@Model.Events.Count)</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="ExportAll" 
+           asp-route-participantId="@Model.SelectedParticipantId"
+           asp-route-version="@Model.SelectedVersion"
+           asp-route-taskKey="@Model.SelectedTaskKey"
+           asp-route-eventType="@Model.SelectedEventType"
+           class="btn btn-outline-success btn-sm">
+             📥 Xuất sự kiện đã lọc (CSV)
+        </a>
+        <a asp-action="ExportMetrics" 
+           asp-route-version="@Model.SelectedVersion"
+           class="btn btn-outline-primary btn-sm">
+            📊 Xuất chỉ số tác vụ tổng hợp (CSV / Excel)
+        </a>
+    </div>
+</div>
+
+<!-- Bảng sự kiện -->
+<div class="card shadow-sm mb-4">
+    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+        <table class="table table-hover table-striped align-middle mb-0 small">
+            <thead class="table-dark sticky-top">
+                <tr>
+                    <th scope="col">Event ID</th>
+                    <th scope="col">Attempt ID</th>
+                    <th scope="col">Thời điểm (cục bộ)</th>
+                    <th scope="col">Ver</th>
+                    <th scope="col">ID người tham gia</th>
+                    <th scope="col">Scenario ID</th>
+                    <th scope="col">Tác vụ</th>
+                    <th scope="col">Loại sự kiện</th>
+                    <th scope="col">Error code</th>
+                    <th scope="col">Task outcome</th>
+                    <th scope="col">Assistance</th>
+                    <th scope="col">Elapsed (ms)</th>
+                    <th scope="col">Kết quả / Giá trị</th>
+                    <th scope="col">Tên dịch vụ</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Events.Count == 0)
+            {
+                <tr>
+                    <td colspan="13" class="text-center py-4 text-muted">Không có sự kiện nghiên cứu nào khớp tiêu chí lọc.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var ev in Model.Events)
+                {
+                    var badgeClass = ev.EventType switch
+                    {
+                        "task_started" => "bg-primary",
+                        "task_completed" => "bg-success",
+                        "task_failed" => "bg-danger",
+                        "task_timed_out" => "bg-danger",
+                        "task_abandoned" => "bg-secondary",
+                        "wrong_selection" => "bg-warning text-dark",
+                        "validation_error" => "bg-danger",
+                        "navigation_error" => "bg-warning text-dark",
+                        "task_error" => "bg-secondary",
+                        "service_selected" => "bg-info text-dark",
+                        "ticket_requested" => "bg-info text-dark",
+                        "ticket_request" => "bg-info text-dark",
+                        "queue_viewed" => "bg-light text-dark border",
+                        "queue_information_viewed" => "bg-light text-dark border",
+                        "usability_response" => "bg-success",
+                        "usability_rating_submitted" => "bg-success",
+                        "notification_displayed" => "bg-info text-dark",
+                        "notification_acknowledged" => "bg-primary",
+                        "survey_started" => "bg-info text-dark",
+                        "survey_submitted" => "bg-success",
+                        "assistance_provided" => "bg-warning text-dark",
+                        _ => "bg-secondary"
+                    };
+                    <tr>
+                        <td>@ev.Id</td>
+                        <td>@(ev.TaskAttemptId?.ToString() ?? "—")</td>
+                        <td class="text-nowrap">@ev.OccurredAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td><span class="badge @(ev.InterfaceVersion == "V2" ? "bg-primary" : "bg-secondary")">@ev.InterfaceVersion</span></td>
+                        <td><code>@ev.ParticipantId.Substring(0, Math.Min(8, ev.ParticipantId.Length))...</code></td>
+                        <td>@(ev.ScenarioId ?? "—")</td>
+                        <td>@(ev.TaskKey ?? "—")</td>
+                        <td><span class="badge @badgeClass">@ev.EventType</span></td>
+                        <td>@(ev.ErrorCode ?? "—")</td>
+                        <td>@(ev.TaskOutcome ?? "—")</td>
+                        <td>@(ev.AssistanceUsed?.ToString() ?? "—")</td>
+                        <td>@(ev.ElapsedMs?.ToString() ?? "—")</td>
+                        <td><strong>@(ev.Outcome ?? "—")</strong></td>
+                        <td>@(ev.ServiceName ?? "—")</td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<p><a asp-action="Tasks">Quay lại tác vụ nghiên cứu</a></p>

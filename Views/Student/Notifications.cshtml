@@ -1,0 +1,72 @@
+@model IReadOnlyList<CRPV1.Models.QueueNotification>
+@{
+    ViewData["Title"] = "Thông báo";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+            <i class="bi bi-bell-fill text-purple" style="color:#7c3aed;"></i> Hộp thư thông báo
+        </div>
+        <h1 class="h2 fw-bold text-dark mb-1">Thông báo</h1>
+        <p class="text-secondary mb-0">Các cập nhật quan trọng về trạng thái hàng đợi và lượt gọi của bạn.</p>
+    </div>
+    @if (Model.Any(item => item.ReadAtUtc is null))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button type="submit" class="btn btn-outline-secondary btn-sm shadow-sm">
+                <i class="bi bi-check2-all"></i> Đánh dấu tất cả đã đọc
+            </button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card border-0 shadow-sm p-4 p-md-5 text-center rounded-4 bg-white" style="max-width: 540px;">
+        <div class="mx-auto mb-3 text-muted" style="font-size: 3rem;">
+            <i class="bi bi-bell-slash"></i>
+        </div>
+        <h2 class="h5 fw-bold text-dark mb-1">Không có thông báo hàng đợi</h2>
+        <p class="text-secondary small mb-0">Hiện tại bạn không có thông báo nào về hàng đợi.</p>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden" style="max-width: 54rem;">
+        <ul class="list-group list-group-flush">
+            @foreach (var notification in Model)
+            {
+                var isUnread = notification.ReadAtUtc is null;
+                <li class="list-group-item p-3 p-md-4 @(isUnread ? "notification-unread" : "")">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="p-2 rounded-circle @(isUnread ? "bg-primary-subtle text-primary" : "bg-light text-muted")" style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="bi @(isUnread ? "bi-bell-fill" : "bi-check2")"></i>
+                            </div>
+                            <div>
+                                <p class="mb-1 text-dark fw-semibold">@notification.Message</p>
+                                <div class="small text-muted d-flex align-items-center gap-2">
+                                    <span><i class="bi bi-clock me-1"></i>@notification.CreatedAtUtc.ToLocalTime().ToString("g")</span>
+                                    <span>•</span>
+                                    <span class="@(isUnread ? "text-primary fw-bold" : "text-muted")">
+                                        @(isUnread ? "Chưa đọc" : "Đã đọc")
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        @if (isUnread)
+                        {
+                            <form asp-action="MarkRead" method="post" class="flex-shrink-0">
+                                <input type="hidden" name="id" value="@notification.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary shadow-sm">
+                                    <i class="bi bi-check2"></i> Đánh dấu đã đọc
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+}

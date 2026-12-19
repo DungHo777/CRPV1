@@ -1,0 +1,51 @@
+@{
+    ViewData["Title"] = "Đánh giá khả năng sử dụng";
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+        <i class="bi bi-star-fill text-warning"></i> Đánh giá trải nghiệm
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Đánh giá khả năng sử dụng sau tương tác</h1>
+    <p class="text-secondary mb-0">Phiên bản giao diện: <strong>@ViewData["InterfaceVersion"]</strong> — Đánh giá mức độ hài lòng và dễ sử dụng của hệ thống.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+            <form asp-action="Rating" method="post">
+                <input type="hidden" name="version" value="@ViewData["InterfaceVersion"]" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                <div class="mb-4">
+                    <label for="rating" class="form-label fw-bold text-dark">Đánh giá khả năng sử dụng tổng thể (1 = rất kém, 5 = rất tốt)</label>
+                    <select id="rating" name="rating" class="form-select form-select-lg" required>
+                        <option value="">Chọn mức đánh giá</option>
+                        @for (var score = 1; score <= 5; score++)
+                        {
+                            var scoreText = score switch {
+                                1 => "1 - Rất kém",
+                                2 => "2 - Kém",
+                                3 => "3 - Bình thường",
+                                4 => "4 - Tốt",
+                                5 => "5 - Rất tốt",
+                                _ => score.ToString()
+                            };
+                            <option value="@score">@score</option>
+                        }
+                    </select>
+                    <div class="form-text small mt-1">Chọn từ 1 (rất khó dùng) đến 5 (rất dễ dùng, hài lòng).</div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="comment" class="form-label fw-bold text-dark">Nhận xét tùy chọn</label>
+                    <textarea id="comment" name="comment" class="form-control" rows="4" maxlength="1000" placeholder="Góp ý thêm về giao diện, tính năng hoặc đề xuất cải tiến..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm w-100">
+                    <i class="bi bi-send-fill"></i> Gửi đánh giá
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

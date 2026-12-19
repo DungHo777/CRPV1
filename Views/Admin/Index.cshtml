@@ -1,0 +1,84 @@
+@{
+    ViewData["Title"] = "Quản trị nghiên cứu";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+            <i class="bi bi-shield-lock-fill text-primary"></i> Khu vực quản trị
+        </div>
+        <h1 class="h2 fw-bold text-dark mb-1">Quản trị nghiên cứu</h1>
+        <p class="text-secondary mb-0">Truy cập các công cụ theo dõi và đánh giá nghiên cứu người dùng.</p>
+    </div>
+    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+        <i class="bi bi-check-circle me-1"></i> Đã xác thực Admin
+    </span>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="hero-feature-icon mb-3" style="background: #eef2ff; color: #4f46e5;">
+                    <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <h2 class="h4 fw-bold text-dark">Tác vụ nghiên cứu</h2>
+                <p class="text-secondary">Quản lý và thực hiện các kịch bản thử nghiệm trên giao diện V1 hoặc V2.</p>
+                <a class="btn btn-primary" asp-controller="Experiment" asp-action="Tasks" asp-route-version="V1">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Mở tác vụ nghiên cứu
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="hero-feature-icon mb-3" style="background: #fff7ed; color: #ea580c;">
+                    <i class="bi bi-file-earmark-spreadsheet"></i>
+                </div>
+                <h2 class="h4 fw-bold text-dark">Dữ liệu khảo sát</h2>
+                <p class="text-secondary">Tải toàn bộ câu trả lời survey của sinh viên dưới dạng tệp Excel.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-warning" asp-action="ExportSurveys">
+                        <i class="bi bi-download me-1"></i> Xuất Excel survey
+                    </a>
+                    <a class="btn btn-outline-primary" asp-action="SurveyExports">
+                        <i class="bi bi-folder2-open me-1"></i> Quản lý file đã xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+                <div class="hero-feature-icon mb-3" style="background: #ecfdf5; color: #059669;">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+                <h2 class="h4 fw-bold text-dark">Nhật ký nghiên cứu</h2>
+                <p class="text-secondary">Xem, lọc và phân tích sự kiện, lần thực hiện tác vụ và đánh giá khả năng sử dụng.</p>
+                <a class="btn btn-success" asp-controller="Experiment" asp-action="Logs">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Mở nhật ký nghiên cứu
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-danger shadow-sm rounded-4 mt-4">
+    <div class="card-body p-4">
+        <h2 class="h4 fw-bold text-danger"><i class="bi bi-trash3 me-1"></i> Xóa dữ liệu nghiên cứu</h2>
+        <p class="text-secondary mb-3">Xóa toàn bộ nhật ký sự kiện, lần thực hiện tác vụ, đánh giá khả năng sử dụng và câu trả lời khảo sát khỏi cơ sở dữ liệu. Tài khoản và dữ liệu hàng đợi không bị ảnh hưởng.</p>
+        <form asp-action="ClearResearchData" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn toàn bộ dữ liệu nhật ký, phân tích nghiên cứu và survey không?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash3 me-1"></i> Xóa toàn bộ dữ liệu nghiên cứu và survey
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="alert alert-warning mt-4 rounded-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    Đăng nhập admin hiện dùng số báo danh mặc định cho môi trường phát triển. Hãy đổi cơ chế xác thực trước khi triển khai thực tế.
+</div>

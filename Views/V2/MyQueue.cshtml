@@ -1,0 +1,465 @@
+@model CRPV1.Models.V2QueuePresentation
+@{
+    ViewData["Title"] = "Hàng đợi của tôi V2";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill shadow-sm"
+             style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); color: #3730a3; font-weight: 700; font-size: 0.85rem;">
+            <i class="bi bi-universal-access"></i> V2 — Giao diện hỗ trợ khả năng truy cập và thích ứng
+        </div>
+        <h1 class="h2 fw-bold text-dark mb-1">Hàng đợi của tôi</h1>
+        <p class="text-secondary mb-0">Theo dõi thông tin chi tiết số thứ tự và nhận chỉ dẫn đến quầy phục vụ.</p>
+    </div>
+    <a asp-action="Dashboard" class="btn btn-outline-secondary align-self-start shadow-sm">
+        <i class="bi bi-arrow-left"></i> Về bảng điều khiển
+    </a>
+</div>
+
+@if (Model is null)
+{
+    <section class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center bg-white" style="max-width: 620px;"
+             aria-labelledby="no-ticket-heading">
+        <div class="mx-auto mb-3 text-muted" style="font-size: 3rem;">
+            <i class="bi bi-ticket-detailed"></i>
+        </div>
+        <h2 id="no-ticket-heading" class="h4 fw-bold text-dark mb-2">Không có phiếu xếp hàng đang hoạt động</h2>
+        <p class="text-secondary mb-4">Bạn chưa tham gia hàng đợi hoặc phiếu trước đó không còn hoạt động.</p>
+        <div>
+            <a asp-action="Services" class="btn btn-primary btn-lg shadow-sm">
+                <i class="bi bi-plus-circle"></i> Chọn dịch vụ
+            </a>
+        </div>
+    </section>
+}
+else
+{
+    <section class="v2-priority-card rounded-4 p-4 p-lg-5 shadow-lg" aria-labelledby="queue-number-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+            <span
+                class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold">
+                <i class="bi bi-mortarboard-fill me-1"></i> @Model.Snapshot.Ticket.Service.Name
+            </span>
+            <div>
+                @if (Model.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Waiting)
+                {
+                    <span class="status-pill status-pill-waiting"><span class="pulse-dot"></span> Đang chờ phục vụ</span>
+                }
+                else if (Model.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Called)
+                {
+                    <span class="status-pill status-pill-called"><span class="pulse-dot"></span> Đang gọi tại quầy</span>
+                }
+                else
+                {
+                    <span class="status-pill status-pill-completed">@(Model.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : Model.Snapshot.Ticket.Status.ToString())</span>
+                }
+            </div>
+        </div>
+
+        <div class="text-center py-2 mb-4">
+            <span class="text-muted small fw-bold text-uppercase tracking-wider">Số thứ tự của bạn</span>
+            <h2 id="queue-number-heading" class="v2-queue-number my-2">@Model.Snapshot.Ticket.QueueNumber</h2>
+            <p class="lead text-dark fw-semibold mb-0">@Model.Snapshot.Ticket.Service.Name</p>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Đang phục vụ</span>
+                    <strong class="text-primary">@Model.Snapshot.CurrentNumber</strong>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Số người phía trước</span>
+                    <strong class="text-secondary">@Model.Snapshot.PeopleBefore</strong>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Thời gian chờ dự kiến</span>
+                    <strong class="text-success">Khoảng @Model.DisplayWaitMinutes phút</strong>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="v2-queue-stat text-center">
+                    <span>Trạng thái hàng đợi</span>
+                    <strong class="fs-5 text-dark">@(Model.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Waiting ? "Đang chờ" : Model.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Called ? "Đã gọi" : Model.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : Model.Snapshot.Ticket.Status.ToString())</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-2 d-flex flex-wrap align-items-center justify-content-between gap-3 text-secondary">
+            <div>
+                Vui lòng đến quầy dịch vụ khi trạng thái hàng đợi của bạn là <strong>Đã gọi</strong>.
+            </div>
+            @if (Model.SimulatedDelayMinutes > 0)
+            {
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle py-1 px-2">
+                    <i class="bi bi-clock-history"></i> Kịch bản kiểm thử: độ trễ hàng đợi đã cấu hình là @Model.SimulatedDelayMinutes phút.
+                </span>
+            }
+        </div>
+    </section>
+
+    @if (Model.AdaptiveMessage is not null)
+    {
+        <div class="alert v2-alert v2-announcement mt-3 p-3 d-flex align-items-start gap-3 shadow-sm" role="status"
+             aria-live="polite" data-voice-enabled="@Model.VoiceAnnouncements.ToString().ToLowerInvariant()"
+             data-message="@Model.AdaptiveMessage">
+            <i class="bi bi-broadcast fs-4 text-primary flex-shrink-0"></i>
+            <div>
+                <strong>Cập nhật hàng đợi:</strong> @Model.AdaptiveMessage
+                @if (Model.Snapshot.Ticket.Status == CRPV1.Models.QueueStatus.Called)
+                {
+                    <p class="mb-0 mt-1 fw-bold text-success"><i class="bi bi-pin-map-fill"></i> Thông tin quầy:
+                        @Model.CounterLabel</p>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-4">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <a asp-action="Notifications" class="btn btn-outline-primary shadow-sm">
+                    <i class="bi bi-bell"></i> Xem thông báo
+                </a>
+            
+                <!-- Nút fake thông báo khi tới lượt -->
+                <div class="notify-turn-wrapper">
+                    <button id="notifyTurnBtn" class="btn btn-notify-turn shadow-sm" onclick="toggleNotifyTurn()">
+                        <span class="notify-bell">🔔</span>
+                        <span id="notifyBtnText">Thông báo khi tới lượt</span>
+                    </button>
+                    <div id="notifyStatus" class="notify-status-box ms-2" style="display:none;">
+                        <div class="notify-status-inner">
+                            <span class="notify-spinner"></span>
+                            <span id="notifyCountdown"></span>
+                            <button class="btn btn-sm btn-cancel-notify" onclick="cancelNotify()">✕ Huỷ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form asp-action="CancelQueue" method="post" onsubmit="return confirm('Cancel your active queue ticket?');">
+                <input type="hidden" name="id" value="@Model.Snapshot.Ticket.Id" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-x-circle"></i> Cancel queue ticket
+                </button>
+            </form>
+        </div>
+
+        <!-- Overlay thông báo giả -->
+        <div id="fakeNotifyOverlay" class="fake-notify-overlay" style="display:none;" onclick="closeFakeNotify()">
+            <div class="fake-notify-card" onclick="event.stopPropagation()">
+                <div class="fake-notify-icon">🔔</div>
+                <div class="fake-notify-body">
+                    <div class="fake-notify-title">📢 Tới lượt bạn rồi!</div>
+                    <div class="fake-notify-msg">Số thứ tự <strong id="fakeTicketNum"></strong> — Vui lòng đến quầy dịch vụ
+                        ngay!</div>
+                    </div>
+                    <button class="btn fake-notify-close" onclick="closeFakeNotify()">✓ Đã biết</button>
+                </div>
+            </div>
+
+            <style>
+                .btn-notify-turn {
+                    background: linear-gradient(135deg, #6c3fff 0%, #a855f7 100%);
+                    color: #fff;
+                    border: none;
+                    border-radius: 14px;
+                    padding: 0.65rem 1.6rem;
+                    font-size: 1rem;
+                    font-weight: 600;
+                    letter-spacing: 0.02em;
+                    box-shadow: 0 4px 18px rgba(168, 85, 247, 0.35);
+                    transition: all 0.25s cubic-bezier(.4, 0, .2, 1);
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                }
+
+                .btn-notify-turn:hover {
+                    background: linear-gradient(135deg, #5a2ee0 0%, #9333ea 100%);
+                    transform: translateY(-2px) scale(1.03);
+                    box-shadow: 0 8px 28px rgba(168, 85, 247, 0.45);
+                    color: #fff;
+                }
+
+                .btn-notify-turn.active-notify {
+                    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+                    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+                }
+
+                .notify-bell {
+                    font-size: 1.2rem;
+                    display: inline-block;
+                }
+
+                .btn-notify-turn.active-notify .notify-bell {
+                    animation: bellRing 1s infinite;
+                }
+
+                @@keyframes bellRing {
+
+                    0%,
+                    100% {
+                        transform: rotate(0)
+                    }
+
+                    15% {
+                        transform: rotate(20deg)
+                    }
+
+                    30% {
+                        transform: rotate(-18deg)
+                    }
+
+                    45% {
+                        transform: rotate(14deg)
+                    }
+
+                    60% {
+                        transform: rotate(-10deg)
+                    }
+
+                    75% {
+                        transform: rotate(6deg)
+                    }
+                }
+
+                .notify-status-box {
+                    margin-top: 0.75rem;
+                    padding: 0.6rem 1rem;
+                    background: rgba(168, 85, 247, 0.1);
+                    border: 1.5px solid rgba(168, 85, 247, 0.3);
+                    border-radius: 10px;
+                    display: inline-block;
+                }
+
+                .notify-status-inner {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.6rem;
+                    font-size: 0.9rem;
+                    color: #7c3aed;
+                    font-weight: 500;
+                }
+
+                .notify-spinner {
+                    width: 14px;
+                    height: 14px;
+                    border: 2.5px solid rgba(124, 58, 237, 0.25);
+                    border-top-color: #7c3aed;
+                    border-radius: 50%;
+                    display: inline-block;
+                    animation: spin 0.8s linear infinite;
+                }
+
+                @@keyframes spin {
+                    to {
+                        transform: rotate(360deg);
+                    }
+                }
+
+                .btn-cancel-notify {
+                    background: transparent;
+                    border: 1px solid #7c3aed;
+                    color: #7c3aed;
+                    border-radius: 6px;
+                    padding: 0.15rem 0.55rem;
+                    font-size: 0.78rem;
+                    line-height: 1.4;
+                    cursor: pointer;
+                }
+
+                .btn-cancel-notify:hover {
+                    background: #7c3aed;
+                    color: #fff;
+                }
+
+                .fake-notify-overlay {
+                    position: fixed;
+                    inset: 0;
+                    background: rgba(0, 0, 0, 0.45);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    animation: fadeInOverlay 0.3s ease;
+                }
+
+                @@keyframes fadeInOverlay {
+                    from {
+                        opacity: 0
+                    }
+
+                    to {
+                        opacity: 1
+                    }
+                }
+
+                .fake-notify-card {
+                    background: #fff;
+                    border-radius: 20px;
+                    padding: 2rem 2.5rem;
+                    max-width: 380px;
+                    width: 90%;
+                    text-align: center;
+                    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+                    animation: popIn 0.4s cubic-bezier(.17, .67, .25, 1.3);
+                    border-top: 5px solid #7c3aed;
+                }
+
+                @@keyframes popIn {
+                    from {
+                        transform: scale(0.6) translateY(40px);
+                        opacity: 0
+                    }
+
+                    to {
+                        transform: scale(1) translateY(0);
+                        opacity: 1
+                    }
+                }
+
+                .fake-notify-icon {
+                    font-size: 3rem;
+                    margin-bottom: 0.5rem;
+                    display: block;
+                    animation: bellRing 0.6s ease 0.4s;
+                }
+
+                .fake-notify-title {
+                    font-size: 1.3rem;
+                    font-weight: 700;
+                    color: #1e1b4b;
+                    margin-bottom: 0.4rem;
+                }
+
+                .fake-notify-msg {
+                    color: #4b5563;
+                    font-size: 0.95rem;
+                    margin-bottom: 1.2rem;
+                    line-height: 1.5;
+                }
+
+                .fake-notify-close {
+                    background: linear-gradient(135deg, #6c3fff, #a855f7);
+                    color: #fff;
+                    border: none;
+                    border-radius: 10px;
+                    padding: 0.55rem 1.8rem;
+                    font-weight: 600;
+                    font-size: 1rem;
+                    cursor: pointer;
+                }
+
+                .fake-notify-close:hover {
+                    opacity: 0.88;
+                }
+            </style>
+
+            <script>
+                var _notifyTimer = null;
+                var _notifyActive = false;
+                var _ticketNum = '@Model.Snapshot.Ticket.QueueNumber';
+                var _countdownSec = 10;
+
+                function toggleNotifyTurn() {
+                    if (_notifyActive) { cancelNotify(); } else { startNotify(); }
+                }
+
+                function startNotify() {
+                    _notifyActive = true;
+                    document.getElementById('notifyTurnBtn').classList.add('active-notify');
+                    document.getElementById('notifyBtnText').textContent = 'Đang chờ thông báo...';
+                    document.getElementById('notifyStatus').style.display = 'inline-block';
+                    var remaining = _countdownSec;
+                    updateCountdown(remaining);
+                    _notifyTimer = setInterval(function () {
+                        remaining--;
+                        if (remaining <= 0) { clearInterval(_notifyTimer); fireNotify(); }
+                        else { updateCountdown(remaining); }
+                    }, 1000);
+                    if ('Notification' in window && Notification.permission === 'default') {
+                        Notification.requestPermission();
+                    }
+                }
+
+                function updateCountdown(sec) {
+                    document.getElementById('notifyCountdown').textContent =
+                        'Đang mô phỏng... ' + sec + 's nữa sẽ thông báo';
+                }
+
+                function cancelNotify() {
+                    _notifyActive = false;
+                    clearInterval(_notifyTimer);
+                    document.getElementById('notifyTurnBtn').classList.remove('active-notify');
+                    document.getElementById('notifyBtnText').textContent = 'Thông báo khi tới lượt';
+                    document.getElementById('notifyStatus').style.display = 'none';
+                }
+
+                function fireNotify() {
+                    cancelNotify();
+                    // 🔔 Tiếng tinh tinh (Web Audio API)
+                    playDingSound();
+                    // 🗣️ Đọc thông báo (Web Speech API)
+                    speakNotify('Tới lượt của bạn rồi! Số thứ tự ' + _ticketNum + '. Vui lòng đến quầy dịch vụ ngay!');
+                    // Browser notification thật nếu được cấp phép
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification('📢 Tới lượt bạn rồi!', {
+                            body: 'Số ' + _ticketNum + ' — Vui lòng đến quầy dịch vụ ngay!',
+                            icon: 'https://cdn-icons-png.flaticon.com/512/1827/1827372.png'
+                        });
+                    }
+                    document.getElementById('fakeTicketNum').textContent = _ticketNum;
+                    document.getElementById('fakeNotifyOverlay').style.display = 'flex';
+                }
+
+                // 🔔 Tạo tiếng tinh tinh bằng Web Audio API
+                function playDingSound() {
+                    try {
+                        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                        var notes = [880, 1108, 1318]; // La5 - Do#6 - Mi6 (hợp âm chuông)
+                        notes.forEach(function (freq, i) {
+                            var osc = ctx.createOscillator();
+                            var gain = ctx.createGain();
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                            var start = ctx.currentTime + i * 0.32;
+                            var end = start + 0.9;
+                            gain.gain.setValueAtTime(0, start);
+                            gain.gain.linearRampToValueAtTime(0.45, start + 0.01);
+                            gain.gain.exponentialRampToValueAtTime(0.001, end);
+                            osc.start(start);
+                            osc.stop(end);
+                        });
+                    } catch (e) { console.warn('Web Audio không hỗ trợ:', e); }
+                }
+
+                // 🗣️ Đọc thông báo bằng Web Speech API
+                function speakNotify(text) {
+                    if (!('speechSynthesis' in window)) return;
+                    window.speechSynthesis.cancel();
+                    var utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = 'vi-VN';
+                    utter.rate = 0.95;
+                    utter.pitch = 1.05;
+                    utter.volume = 1;
+                    // Ưu tiên giọng tiếng Việt nếu có
+                    var voices = window.speechSynthesis.getVoices();
+                    var viVoice = voices.find(function (v) { return v.lang.startsWith('vi'); });
+                    if (viVoice) utter.voice = viVoice;
+                    // Phát sau 0.3s để chuông kêu trước
+                    setTimeout(function () { window.speechSynthesis.speak(utter); }, 300);
+                }
+
+                function closeFakeNotify() {
+                    window.speechSynthesis && window.speechSynthesis.cancel();
+                    document.getElementById('fakeNotifyOverlay').style.display = 'none';
+                }
+            </script>
+        }

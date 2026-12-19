@@ -1,0 +1,87 @@
+@model CRPV1.Models.AccessibilityPreference
+@{
+    ViewData["Title"] = "Cài đặt khả năng truy cập V2";
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill shadow-sm" style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); color: #3730a3; font-weight: 700; font-size: 0.85rem;">
+        <i class="bi bi-universal-access"></i> V2 — Giao diện hỗ trợ khả năng truy cập và thích ứng
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Cài đặt khả năng truy cập</h1>
+    <p class="text-secondary mb-0">Các tùy chọn này được lưu vào tài khoản và ảnh hưởng đến giao diện V2. Điều hướng bằng bàn phím và chỉ báo focus rõ ràng có trên toàn bộ trang.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-9 col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+            <form asp-action="Accessibility" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-4" role="alert"></div>
+
+                <!-- Nhóm cỡ chữ -->
+                <fieldset class="mb-4 p-4 rounded-3 border bg-light">
+                    <legend class="h6 fw-bold text-dark mb-3">
+                        <i class="bi bi-fonts fs-5 me-1 text-primary"></i> Cỡ chữ
+                    </legend>
+                    <div class="row g-3">
+                        @foreach (var size in new[] { "Normal", "Large", "ExtraLarge" })
+                        {
+                            var id = $"text-{size}";
+                            var labelText = size switch
+                            {
+                                "Normal" => "Tiêu chuẩn",
+                                "Large" => "Lớn",
+                                "ExtraLarge" => "Rất lớn",
+                                _ => size
+                            };
+                            <div class="col-12 col-sm-4">
+                                <div class="p-3 bg-white border rounded-3 h-100 shadow-sm">
+                                    <div class="form-check mb-0">
+                                         <input class="form-check-input" type="radio" id="@id" name="textSize" value="@size"
+                                                checked="@(Model.TextSize == size ? "checked" : null)" />
+                                        <label class="form-check-label fw-bold text-dark" for="@id">@labelText</label>
+                                    </div>
+                                    <div class="small text-muted mt-1 ps-4">
+                                        @(size == "Normal" ? "16px tiêu chuẩn" : size == "Large" ? "18px dễ đọc" : "20px siêu lớn")
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+
+                <!-- Toggle Options -->
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="p-3 bg-light rounded-3 border">
+                        <div class="form-check form-switch mb-0">
+                             <input asp-for="HighContrast" class="form-check-input" />
+                            <label class="form-check-label fw-bold text-dark" for="highContrast">Chế độ tương phản cao</label>
+                        </div>
+                        <div class="small text-muted ps-4 pt-1">Tăng độ tương phản tối đa với nền trắng viền đen rõ nét, hỗ trợ người khiếm thị.</div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border">
+                         <div class="form-check form-switch mb-0">
+                             <input asp-for="ReduceMotion" class="form-check-input" />
+                            <label class="form-check-label fw-bold text-dark" for="reduceMotion">Giảm chuyển động không cần thiết</label>
+                        </div>
+                        <div class="small text-muted ps-4 pt-1">Giảm hiệu ứng chuyển động và hoạt họa đối với người nhạy cảm thị giác.</div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border">
+                         <div class="form-check form-switch mb-0">
+                             <input asp-for="VoiceAnnouncements" class="form-check-input" />
+                            <label class="form-check-label fw-bold text-dark" for="voiceAnnouncements">Đọc to cập nhật hàng đợi khi được hỗ trợ</label>
+                        </div>
+                        <div class="small text-muted ps-4 pt-1">
+                            Thông báo bằng giọng nói sử dụng chức năng tổng hợp giọng nói của trình duyệt. Văn bản hiển thị vẫn có sẵn nếu trình duyệt không hỗ trợ giọng nói.
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                    <i class="bi bi-floppy"></i> Lưu cài đặt khả năng truy cập
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

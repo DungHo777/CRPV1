@@ -1,0 +1,51 @@
+@model IReadOnlyList<CRPV1.Models.QueueServiceItem>
+@{
+    ViewData["Title"] = "Dịch vụ sinh viên";
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+        <i class="bi bi-grid-fill text-primary"></i> Dịch vụ sinh viên
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Dịch vụ sinh viên</h1>
+    <p class="text-secondary mb-0">Chọn một dịch vụ cần làm việc để lấy số thứ tự. Mỗi sinh viên được cấp tối đa 1 số thứ tự còn hiệu lực.</p>
+</div>
+
+<div class="row g-4">
+    @foreach (var service in Model)
+    {
+        var icon = service.Name switch {
+            var n when n.Contains("Transcript") => "bi-file-earmark-text-fill",
+            var n when n.Contains("Certificate") => "bi-award-fill",
+            var n when n.Contains("Financial") => "bi-cash-coin",
+            var n when n.Contains("Card") => "bi-person-badge-fill",
+            _ => "bi-mortarboard-fill"
+        };
+
+        <div class="col-md-6 col-lg-4">
+            <section class="service-card">
+                <div class="service-card-header">
+                    <div class="service-icon-box">
+                        <i class="bi @icon"></i>
+                    </div>
+                    <div>
+                        <h2 class="h5 fw-bold text-dark mb-1">@service.Name</h2>
+                        <span class="service-badge-wait">
+                            <i class="bi bi-clock-history"></i> ~@service.AverageServiceMinutes phút TB
+                        </span>
+                    </div>
+                </div>
+                <p class="text-secondary small mb-4 flex-grow-1">@service.Description</p>
+                <div class="mt-auto pt-2 border-top">
+                    <div class="small text-muted mb-2">Thời gian phục vụ trung bình: @service.AverageServiceMinutes phút</div>
+                    <form asp-action="JoinQueue" method="post">
+                        <input type="hidden" name="serviceId" value="@service.Id" />
+                        <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                            <i class="bi bi-ticket-perforated"></i> Tham gia hàng đợi
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    }
+</div>

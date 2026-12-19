@@ -1,0 +1,74 @@
+@model IReadOnlyList<CRPV1.Models.QueueTicket>
+@{
+    ViewData["Title"] = "Lịch sử hàng đợi V2";
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill shadow-sm" style="background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); color: #3730a3; font-weight: 700; font-size: 0.85rem;">
+        <i class="bi bi-universal-access"></i> V2 — Giao diện hỗ trợ khả năng truy cập và thích ứng
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Lịch sử hàng đợi</h1>
+    <p class="text-secondary mb-0">Danh sách các lượt lấy số thứ tự trước đây của bạn, sắp xếp mới nhất lên đầu.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card border-0 shadow-sm p-4 p-md-5 text-center rounded-4 bg-white" style="max-width: 520px;">
+        <div class="text-muted mb-3 fs-2"><i class="bi bi-calendar-x"></i></div>
+        <h2 class="h5 fw-bold text-dark mb-1">Không có phiếu xếp hàng trước đây</h2>
+        <p class="text-secondary small mb-3">Không tìm thấy phiếu xếp hàng trước đây.</p>
+        <div>
+            <a asp-action="Services" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Chọn dịch vụ
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <caption class="px-4 py-2 small text-muted">Các phiếu xếp hàng trước đây của bạn, mới nhất trước</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="ps-4">Số thứ tự</th>
+                        <th scope="col">Dịch vụ</th>
+                        <th scope="col">Ngày và giờ</th>
+                        <th scope="col" class="pe-4">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var ticket in Model)
+                {
+                    <tr>
+                        <td class="ps-4 fw-bold text-primary fs-6">
+                            <i class="bi bi-ticket-fill me-1"></i> @ticket.QueueNumber
+                        </td>
+                        <td class="fw-semibold text-dark">@ticket.Service.Name</td>
+                        <td class="text-secondary">@ticket.CreatedAtUtc.ToLocalTime().ToString("g")</td>
+                        <td class="pe-4">
+                            @if (ticket.Status == CRPV1.Models.QueueStatus.Waiting)
+                            {
+                                <span class="status-pill status-pill-waiting"><span class="pulse-dot"></span> Đang chờ</span>
+                            }
+                            else if (ticket.Status == CRPV1.Models.QueueStatus.Called)
+                            {
+                                <span class="status-pill status-pill-called"><span class="pulse-dot"></span> Đã gọi</span>
+                            }
+                            else if (ticket.Status == CRPV1.Models.QueueStatus.Completed)
+                            {
+                                <span class="status-pill status-pill-completed"><i class="bi bi-check-circle-fill me-1"></i> Đã hoàn thành</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">@(ticket.Status == CRPV1.Models.QueueStatus.Waiting ? "Đang chờ" : ticket.Status == CRPV1.Models.QueueStatus.Called ? "Đã gọi" : ticket.Status == CRPV1.Models.QueueStatus.Completed ? "Đã hoàn thành" : ticket.Status.ToString())</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

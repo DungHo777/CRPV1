@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+@{
+    var isV2 = ViewContext.RouteData.Values["controller"]?.ToString() == "V2"
+        || ViewData["InterfaceVersion"]?.ToString() == "V2";
+    var accessibilityClasses = await Component.InvokeAsync("AccessibilityClass", new { v2 = isV2 });
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<html lang="vi" class="@accessibilityClasses">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hệ thống xếp hàng dịch vụ sinh viên</title>
+    <!-- Google Fonts & Bootstrap Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CRPV1.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-xxl navbar-light app-navbar mb-4 shadow-sm">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i></span>
+                    <span>Hệ thống xếp hàng dịch vụ sinh viên</span>
+                </a>
+                <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation"
+                        aria-expanded="false" aria-label="Bật/tắt điều hướng">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse" id="mainNavigation">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                    <ul class="navbar-nav mb-0 ms-xxl-2">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link @(currentController == "Admin" ? "active" : "")" asp-controller="Admin" asp-action="Index"><i class="bi bi-shield-lock"></i> Quản trị admin</a></li>
+                        }
+                        @if (isV2)
+                        {
+                            <li class="nav-item"><a class="nav-link @(currentController == "V2" && currentAction == "Dashboard" ? "active" : "")" asp-controller="V2" asp-action="Dashboard"><i class="bi bi-speedometer2"></i> Bảng điều khiển V2</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "V2" && currentAction == "Services" ? "active" : "")" asp-controller="V2" asp-action="Services"><i class="bi bi-grid-3x3-gap"></i> Dịch vụ</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "V2" && currentAction == "MyQueue" ? "active" : "")" asp-controller="V2" asp-action="MyQueue"><i class="bi bi-ticket-perforated"></i> Hàng đợi của tôi</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "V2" && currentAction == "Notifications" ? "active" : "")" asp-controller="V2" asp-action="Notifications"><i class="bi bi-bell"></i> Thông báo</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "V2" && currentAction == "History" ? "active" : "")" asp-controller="V2" asp-action="History"><i class="bi bi-clock-history"></i> Lịch sử</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "V2" && currentAction == "Accessibility" ? "active" : "")" asp-controller="V2" asp-action="Accessibility"><i class="bi bi-universal-access"></i> Khả năng truy cập</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "V2" && currentAction == "Survey" ? "active" : "")" asp-controller="V2" asp-action="Survey"><i class="bi bi-clipboard2-check"></i> Khảo sát</a></li>
+                            <li class="nav-item ms-xxl-1"><a class="nav-link version-switch-btn" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-arrow-repeat"></i> Chuyển sang V1</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Bảng điều khiển</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Student" && currentAction == "Services" ? "active" : "")" asp-controller="Student" asp-action="Services"><i class="bi bi-grid-3x3-gap"></i> Dịch vụ</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Student" && currentAction == "MyQueue" ? "active" : "")" asp-controller="Student" asp-action="MyQueue"><i class="bi bi-ticket-perforated"></i> Hàng đợi của tôi</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Student" && currentAction == "Notifications" ? "active" : "")" asp-controller="Student" asp-action="Notifications"><i class="bi bi-bell"></i> Thông báo</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Student" && currentAction == "History" ? "active" : "")" asp-controller="Student" asp-action="History"><i class="bi bi-clock-history"></i> Lịch sử</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Student" && currentAction == "Accessibility" ? "active" : "")" asp-controller="Student" asp-action="Accessibility"><i class="bi bi-person-gear"></i> Khả năng truy cập</a></li>
+                            <li class="nav-item"><a class="nav-link @(currentController == "Student" && currentAction == "Survey" ? "active" : "")" asp-controller="Student" asp-action="Survey"><i class="bi bi-clipboard2-check"></i> Khảo sát</a></li>
+                            <li class="nav-item ms-xxl-1"><a class="nav-link version-switch-btn" asp-controller="V2" asp-action="Dashboard"><i class="bi bi-stars"></i> Chuyển sang V2</a></li>
+                        }
+                    </ul>
+                    <div class="account-actions d-flex align-items-center gap-2 mt-0 ms-auto">
+                        <div class="d-none d-lg-flex align-items-center me-2 text-secondary small">
+                            <i class="bi bi-person-circle fs-5 me-1 text-primary"></i>
+                            <span class="fw-semibold">@User.Identity?.Name</span>
+                        </div>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex">
+                            <button type="submit" class="logout-button btn btn-outline-secondary btn-sm" title="Đăng xuất">
+                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                <span>Đăng xuất</span>
+                            </button>
+                        </form>
+                    </div>
+                    }
+                    else
+                    {
+                    <span class="navbar-text ms-auto small text-secondary">
+                        <i class="bi bi-person-badge"></i> Nhập số báo danh để bắt đầu
+                    </span>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container page-container">
+        <main role="main" class="pb-3">
+            @if (TempData["Notice"] is string notice)
+            {
+                <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="status">
+                    <i class="bi bi-info-circle-fill fs-5"></i>
+                    <div>@notice</div>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger d-flex align-items-center gap-2 mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <div>@error</div>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="app-footer py-4 mt-auto">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="brand-badge" style="width:28px;height:28px;font-size:0.9rem;"><i class="bi bi-mortarboard-fill"></i></span>
+                    <span class="fw-bold text-dark">Hệ thống xếp hàng dịch vụ sinh viên</span>
+                    <span class="text-muted d-none d-sm-inline">| Hệ thống dịch vụ sinh viên</span>
+                </div>
+                <div class="d-flex align-items-center gap-3 small text-muted">
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span class="pulse-dot text-success"></span>
+                        <span>Hệ thống trực tuyến</span>
+                    </span>
+                    <span>&copy; @DateTime.Now.Year CRPV1</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

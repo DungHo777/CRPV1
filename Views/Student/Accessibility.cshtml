@@ -1,0 +1,47 @@
+@model CRPV1.Models.AccessibilityPreference
+@{
+    ViewData["Title"] = "Cài đặt khả năng truy cập";
+}
+
+<div class="mb-4">
+    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+        <i class="bi bi-person-gear text-info"></i> Tùy chọn hiển thị
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-1">Cài đặt khả năng truy cập</h1>
+    <p class="text-secondary mb-0">Cài đặt cơ bản giúp tối ưu trải nghiệm đọc và tương tác trên giao diện V1.</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+            <form asp-action="Accessibility" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-4" role="alert"></div>
+
+                <fieldset class="mb-4 p-3 rounded-3 border bg-light">
+                    <legend class="h6 fw-bold text-dark mb-3"><i class="bi bi-fonts me-1"></i> Cỡ chữ hiển thị</legend>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" asp-for="TextSize" value="Normal" id="textNormal" />
+                        <label class="form-check-label text-dark fw-semibold" for="textNormal">Tiêu chuẩn</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="TextSize" value="Large" id="textLarge" />
+                        <label class="form-check-label text-dark fw-semibold" for="textLarge">Lớn</label>
+                    </div>
+                    <span asp-validation-for="TextSize" class="text-danger small mt-1 d-block"></span>
+                </fieldset>
+
+                <div class="p-3 rounded-3 border bg-light mb-4">
+                    <div class="form-check form-switch mb-0">
+                        <input asp-for="ReduceMotion" class="form-check-input" />
+                    <label asp-for="ReduceMotion" class="form-check-label text-dark fw-semibold">Giảm chuyển động không cần thiết</label>
+                    </div>
+                    <div class="form-text small mt-1 text-muted">Giảm các hiệu ứng chuyển động và hoạt họa không cần thiết trên trang.</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4 py-2 shadow-sm">
+                    <i class="bi bi-floppy"></i> Save preferences
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

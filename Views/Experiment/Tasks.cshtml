@@ -1,0 +1,133 @@
+@model CRPV1.Models.ResearchTasksViewModel
+@{
+    ViewData["Title"] = "Tác vụ nghiên cứu";
+    ViewData["InterfaceVersion"] = Model.InterfaceVersion;
+    var tasks = Model.Tasks;
+    var attempts = Model.Attempts;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 mb-2 rounded-pill bg-light border small text-muted">
+            <i class="bi bi-flask-fill text-primary"></i> Nghiên cứu người dùng
+        </div>
+        <h1 class="h2 fw-bold text-dark mb-1">Tác vụ nghiên cứu — @Model.InterfaceVersion</h1>
+        <p class="text-secondary mb-0">Cả hai phiên bản giao diện sử dụng cùng mục tiêu tác vụ và tiêu chí hoàn thành. Các lần thực hiện tác vụ được ghi nhận theo phiên bản giao diện đã chọn.</p>
+    </div>
+    @if (Model.InterfaceVersion == "V1")
+    {
+        <a asp-controller="V2" asp-action="Dashboard" class="btn version-switch-btn shadow-sm">
+            <i class="bi bi-stars"></i> Chuyển sang giao diện V2
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary shadow-sm">
+            <i class="bi bi-arrow-repeat"></i> Chuyển sang giao diện V1
+        </a>
+    }
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-white">
+    <div class="card-header bg-white py-3 border-bottom">
+        <h2 class="h5 fw-bold text-dark mb-0"><i class="bi bi-list-check me-2 text-primary"></i> Danh sách nhiệm vụ thử nghiệm</h2>
+    </div>
+    <ol class="list-group list-group-numbered list-group-flush mb-0">
+        @foreach (var task in tasks)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-3 p-3 p-md-4">
+                <div class="ms-2 me-auto">
+                    <strong class="d-block fs-6 text-dark mb-1">@task.Title</strong>
+                    <div class="text-secondary small">@task.Instructions</div>
+                </div>
+                <form asp-action="Start" method="post" class="flex-shrink-0">
+                    <input type="hidden" name="taskKey" value="@task.Key" />
+                    <input type="hidden" name="version" value="@Model.InterfaceVersion" />
+                    <button type="submit" class="btn btn-outline-primary btn-sm shadow-sm">
+                        <i class="bi bi-play-fill"></i> Bắt đầu tác vụ
+                    </button>
+                </form>
+            </li>
+        }
+    </ol>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-5 p-3 rounded-4 bg-white border shadow-sm">
+    <a asp-action="Rating" asp-route-version="@Model.InterfaceVersion" class="btn btn-primary btn-sm">
+        <i class="bi bi-star-fill"></i> Gửi đánh giá khả năng sử dụng sau tương tác
+    </a>
+    <a asp-action="Export" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-download"></i> Tải dữ liệu nghiên cứu giả danh của phiên trình duyệt này (CSV)
+    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Logs" class="btn btn-outline-info btn-sm ms-auto">
+            📊 Nhật ký và phân tích nghiên cứu tập trung (Lọc và xuất)
+        </a>
+    }
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="h4 fw-bold text-dark mb-0">Recorded attempts</h2>
+    <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">Tổng số: @attempts.Count lượt</span>
+</div>
+
+@if (attempts.Count == 0)
+{
+    <div class="card border-0 shadow-sm p-4 text-center rounded-4 bg-white" style="max-width: 500px;">
+        <p class="text-secondary mb-0">Chưa có lần thực hiện tác vụ nào được ghi nhận.</p>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Task</th>
+                        <th>Started</th>
+                        <th>Đã hoàn thành</th>
+                        <th>Duration</th>
+                        <th>Lỗi định trước</th>
+                        <th class="pe-4"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var attempt in attempts)
+                {
+                    var task = tasks.Single(item => item.Key == attempt.TaskKey);
+                    <tr>
+                        <td class="ps-4 fw-bold text-dark">@task.Title</td>
+                        <td class="text-secondary">@attempt.StartedAtUtc.ToLocalTime().ToString("g")</td>
+                        <td>
+                            @if (attempt.CompletedAtUtc is null)
+                            {
+                                <span class="badge bg-warning-subtle text-warning border px-2 py-1"><span class="pulse-dot me-1"></span> In progress</span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">@attempt.CompletedAtUtc.Value.ToLocalTime().ToString("g")</span>
+                            }
+                        </td>
+                        <td class="text-secondary">@(attempt.CompletedAtUtc is null ? "—" : $"{(attempt.CompletedAtUtc.Value - attempt.StartedAtUtc).TotalSeconds:F0} giây")</td>
+                        <td>
+                            <span class="badge @(attempt.PredefinedErrorCount > 0 ? "bg-danger-subtle text-danger border" : "bg-light text-muted border") px-2 py-1">
+                                @attempt.PredefinedErrorCount
+                            </span>
+                        </td>
+                        <td class="pe-4 text-end">
+                            @if (attempt.CompletedAtUtc is null)
+                            {
+                                <a asp-action="Task" asp-route-id="@attempt.Id" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-box-arrow-up-right"></i> Open
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
